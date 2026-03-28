@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Udaaos- Ultimate</title>
+
+<link rel="stylesheet" href="https://xiaomisimulator.github.io/SimulatorAssets/boot/css/style.css?min=1">
+
+<style>
+:root {
+    --accent: #1DB954;
+    --nav-h: 50px;
+    --status-h: 30px;
+}
+
+body { 
+    margin: 0; padding: 0; overflow: hidden; 
+    font-family: 'Inter', sans-serif; 
+    background: #000; color: white;
+}
+
+/* --- BOOTING (ANIMASI BARU SESUAI GAMBAR) --- */
+#boot { 
+    position: fixed; inset: 0; background: #000; z-index: 10000; 
+    display: flex; align-items: center; justify-content: center; flex-direction: column; 
+    transition: opacity 0.5s;
+}
+
+.poco-logo { 
+    font-size: 70px; font-weight: 900; color: #fff; 
+    display: flex; align-items: baseline; position: relative;
+    text-shadow: 0 0 15px rgba(255,255,255,0.3);
+}
+
+/* Bagian "os" yang Jatuh */
+.poco-logo span { 
+    color: #FFD700; 
+    position: relative;
+    opacity: 0; /* Mulai dari tidak terlihat */
+    transform: translateY(-200px) scale(0.5); /* Mulai dari atas */
+    animation: dropInOS 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards; /* Cubic-bezier untuk jatuh dramatis */
+    animation-delay: 0.5s; /* Tunggu tulisan 'udaa' muncul sebentar */
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+}
+
+/* Animasi Jatuh OS */
+@keyframes dropInOS {
+    0% { opacity: 0; transform: translateY(-200px) scale(0.5); }
+    /* Titik jatuh utama */
+    70% { opacity: 1; transform: translateY(0px) scale(1.1); }
+    /* Sedikit bounce ke atas */
+    85% { transform: translateY(-10px) scale(1); }
+    /* Landing final */
+    100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+/* Efek Partikel/Asap di Bawah Tulisan (Sesuai Gambar) */
+#boot::after {
+    content: '';
+    position: absolute;
+    bottom: 30%; /* Sedikit di bawah logo */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 30%, rgba(0,0,0,0) 70%);
+    filter: blur(15px);
+    border-radius: 50%;
+    opacity: 0;
+    animation: smokeFade 1.5s ease-out forwards;
+    animation-delay: 1.2s; /* Muncul setelah OS landing */
+    z-index: -1;
+}
+
+/* Partikel Kecil Berjatuhan (Efek Debu Sesuai Gambar) */
+.particle {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    animation: particleFall 1s linear forwards;
+}
+
+@keyframes particleFall {
+    0% { transform: translateY(-50px); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translateY(50px) scale(0); opacity: 0; }
+}
+
+@keyframes smokeFade {
+    0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+}
+
+/* Info Booting Kecil di Bawah */
+.boot-info {
+    position: absolute;
+    bottom: 50px;
+    font-size: 10px;
+    opacity: 0.4;
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* --- NAVIGATION BAR --- */
+#navBar {
+    position: fixed; 
+    bottom: 0; 
+    left: 0;
+    width: 100%; 
+    height: var(--nav-h);
+    background: rgba(0,0,0,0.95); 
+    display: flex; 
+    justify-content: space-around; 
+    align-items: center;
+    z-index: 99999 !important;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    pointer-events: auto !important;
+}
+.nav-btn { 
+    width: 30%; 
+    height: 100%; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.nav-btn svg { width: 20px; height: 20px; fill: white; opacity: 0.8; pointer-events: none; }
+
+/* --- STATUS BAR --- */
+#statusBar {
+    position: fixed; top: 0; width: 100%; height: var(--status-h); 
+    display: flex; justify-content: space-between; align-items: center; 
+    padding: 0 15px; box-sizing: border-box; font-size: 11px; z-index: 5000;
+}
+
+/* --- LOCKSCREEN --- */
+#lock {
+    position: fixed; inset: 0; z-index: 8000;
+    background: url('https://raw.githubusercontent.com/yudhaa-kasepp/yudha-project/main/IMG_20260328_144137.jpg') center/cover;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: 0.6s ease-in-out;
+}
+.lock-time { font-size: 80px; font-weight: 200; margin-top: -40px; }
+
+/* --- HOME & APPS --- */
+#home { position: fixed; inset: 0; background: url('https://raw.githubusercontent.com/yudhaa-kasepp/yudha-project/main/PXL_20260323_121650973.RAW-02.ORIGINAL%20(1)~2.jpg') center/cover; }
+.apps { margin-top: 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 20px; }
+.app { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.app-icon { width: 62px; height: 62px; border-radius: 16px; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.app-icon img { width: 70%; height: 70%; object-fit: contain; }
+.app span { font-size: 11px; text-shadow: 0 2px 4px #000; }
+
+/* --- APP VIEW --- */
+#appView {
+    position: fixed; 
+    top: 100%; 
+    left: 0; 
+    width: 100%; 
+    height: calc(100% - var(--nav-h)); 
+    background: #121212; 
+    z-index: 7000;
+    transition: top 0.4s cubic-bezier(0.1, 0.9, 0.2, 1);
+    border-top-left-radius: 25px; border-top-right-radius: 25px;
+    overflow: hidden;
+}
+#appView.open { top: var(--status-h); }
+
+/* --- PUSAT KONTROL --- */
+#notifCenter {
+    position: fixed; top: -110%; width: 100%; height: 80%;
+    background: rgba(15,15,15,0.95); backdrop-filter: blur(30px);
+    z-index: 9000; border-radius: 0 0 30px 30px; transition: 0.5s;
+    padding: 50px 20px; box-sizing: border-box;
+}
+#notifCenter.open { top: 0; }
+
+/* SPOTIFY STYLE */
+#spotifyApp { 
+    height: 100%; 
+    background: linear-gradient(180deg, #1e3a29 0%, #121212 100%); 
+    padding: 20px; 
+    overflow-y: auto; 
+    padding-bottom: 150px; 
+    color: white;
+}
+.track-card { display: flex; align-items: center; gap: 15px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+.track-card:active { background: rgba(255,255,255,0.1); }
+.liquid-glass { position: fixed; bottom: 70px; left: 15px; right: 15px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 18px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8); z-index: 10; }
+#seek { width: 100%; height: 4px; cursor: pointer; accent-color: #1DB954; }
+</style>
+</head>
+<body>
+
+<div id="boot">
+    <div class="poco-logo">udaa<span>os</span></div>
+    <div class="boot-info">
+        Powered by Yudha Ultimate<br>
+        Menyiapkan aplikasi.....
+    </div>
+</div>
+
+<div id="lock">
+    <div class="lock-time" id="lockTime">00:00</div>
+    <p style="margin-top:200px; opacity:0.6;">Swipe Up to Unlock</p>
+</div>
+
+<div id="home">
+    <div id="statusBar" onclick="toggleNotif()">
+        <span>IM3 5G</span>
+        <div><span id="statusTime">00:00</span> 🔋 65%</div>
+    </div>
+
+    <div class="apps">
+        <div class="app" onclick="openApp('spotify')"><div class="app-icon" style="background:#000;"><img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg"></div><span>Spotify</span></div>
+        
+        <div class="app" onclick="openApp('https://drive.google.com/embeddedfolderview?id=1Yxi3sGgZib4BCkYMj-uMBLTCSHmklu52#list')">
+            <div class="app-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Google_Drive_icon_%282020%29.svg"></div>
+            <span>Drive</span>
+        </div>
+
+        <div class="app" onclick="openApp('https://yudhaa-kasepp.github.io/ulang-tahun-naylaaaaa17/')"><div class="app-icon"><img src="https://cdn-icons-png.flaticon.com/512/448/448003.png"></div><span>Ultah nayla</span></div>
+        <div class="app" onclick="openApp('mario')"><div class="app-icon" style="background:#f7931a;"><img src="https://cdn-icons-png.flaticon.com/512/808/808439.png"></div><span>SuperMarioBros</span></div>
+    </div>
+</div>
+
+<div id="navBar">
+    <div class="nav-btn" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></div>
+    <div class="nav-btn" onclick="goHome()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="white" stroke-width="2" fill="none"/></svg></div>
+    <div class="nav-btn" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></div>
+</div>
+
+<div id="notifCenter" onclick="toggleNotif()">
+    <h2> Pusat Control</h2>
+    <div style="display:grid; grid-template-columns: repeat(2,1fr); gap:10px;">
+        <div style="background:rgba(255,255,255,0.1); padding:20px; border-radius:15px;">Wi-Fi: On</div>
+        <div style="background:rgba(255,255,255,0.1); padding:20px; border-radius:15px;">Data: On</div>
+    </div>
+</div>
+
+<div id="appView">
+    <div id="appContent" style="height:100%; width:100%;"></div>
+</div>
+
+<script>
+let audio = new Audio();
+let songs = [
+    {title: 'White horse', artist: 'taylor Swift', src: 'https://image2url.com/r2/default/audio/1774681314146-fc9cd15c-71cb-4614-a9f9-f63f962659ec.mp3', img: 'https://raw.githubusercontent.com/yudhaa-kasepp/yudha-project/main/images.jpeg'},
+    {title: 'Love story', artist: 'Taylor Swift', src: 'https://image2url.com/r2/default/audio/1774681267134-f81f4158-eabf-4029-bd9d-3cf70ac0d440.mp3', img: 'https://raw.githubusercontent.com/yudhaa-kasepp/yudha-project/main/images.jpeg'},
+    {title: 'Enchanted', artist: 'Taylor Swift', src: 'https://image2url.com/r2/default/audio/1774681409147-5c5cf7ab-c0a4-4c21-994c-416d7baf27ea.mp3', img: 'https://raw.githubusercontent.com/yudhaa-kasepp/yudha-project/main/images.jpeg'},
+    {title: 'I dont love you', artist: 'My Chemical Romance', src: 'https://image2url.com/r2/default/audio/1774681430484-e0492c22-0d54-424c-b89b-461999eb5764.mp3', img: 'https://raw.githubusercontent.com/yudhaa-kasepp/yudha-project/main/images.png'},
+    {title: 'Disenchanted', artist: 'My Chemical Romance', src: 'https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d49b8b02-78df-4793-9197-2f2403086cc2.mp3', img: 'https://raw.githubusercontent.com/yudhaa-kasepp/yudha-project/main/images.png'}
+];
+
+// FUNGSI BARU: Efek Partikel Berjatuhan saat Booting
+function createBootParticles() {
+    const boot = document.getElementById('boot');
+    for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            // Posisikan di area logo os landing
+            p.style.left = (45 + Math.random() * 10) + '%';
+            p.style.top = (45 + Math.random() * 10) + '%';
+            p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+            boot.appendChild(p);
+            // Hapus elemen setelah animasi selesai
+            setTimeout(() => p.remove(), 1000);
+        }, 800 + (i * 50)); // Mulai muncul saat OS landing
+    }
+}
+
+// Update Waktu Booting
+window.onload = () => { 
+    updateTime();
+    // Jalankan efek partikel debu
+    createBootParticles();
+    // Sembunyikan layar boot setelah animasi selesai (3 detik total)
+    setTimeout(() => { 
+        document.getElementById('boot').style.opacity = '0';
+        setTimeout(() => { document.getElementById('boot').style.display='none'; }, 500);
+    }, 3500); 
+};
+
+function updateTime() {
+    let d = new Date();
+    let t = String(d.getHours()).padStart(2,'0') + ":" + String(d.getMinutes()).padStart(2,'0');
+    document.getElementById('lockTime').innerText = t;
+    document.getElementById('statusTime').innerText = t;
+}
+setInterval(updateTime, 1000);
+
+// Lockscreen Swipe
+let sy = 0;
+document.getElementById('lock').addEventListener('touchstart', e => sy = e.touches[0].clientY);
+document.getElementById('lock').addEventListener('touchend', e => {
+    if(sy - e.changedTouches[0].clientY > 60) document.getElementById('lock').style.transform = 'translateY(-100%)';
+});
+
+function toggleNotif() { document.getElementById('notifCenter').classList.toggle('open'); }
+
+// OpenApp Tetap Paten (Drive di Iframe)
+function openApp(url) {
+    const view = document.getElementById('appView');
+    const content = document.getElementById('appContent');
+    
+    view.classList.add('open');
+    
+    if (url === 'spotify') {
+        renderSpotify(content);
+    } else if (url === 'mario') {
+        content.innerHTML = `<iframe src="https://supermario-game.com/" style="width:100%; height:100%; border:none;"></iframe>`;
+    } else {
+        // Link Drive Embedded & Google Search tampil di sini
+        content.innerHTML = `<iframe src="${url}" style="width:100%; height:100%; border:none; background:white;"></iframe>`;
+    }
+}
+
+
+function renderSpotify(container) {
+    let listHTML = songs.map((s, i) => `
+        <div class="track-card" onclick="playMusic(${i})">
+            <img src="${s.img}" width="50">
+            <div><b>${s.title}</b><br><small>${s.artist}</small></div>
+        </div>`).join('');
+    
+    container.innerHTML = `
+        <div id="spotifyApp">
+            <h2>Playlist Spotify</h2>
+            ${listHTML}
+            <div class="liquid-glass">
+                <div id="pTitle">Sedang Diputar..</div>
+                <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+                    <span id="cur">0:00</span>
+                    <input type="range" id="seek" value="0" style="flex:1" onchange="doSeek(this.value)">
+                    <span id="dur">0:00</span>
+                </div>
+                <button onclick="togglePlay()" style="background:var(--accent); color:black; padding:10px 25px; border-radius:20px; margin-top:10px; font-weight:bold; width:100%;">PLAY / PAUSE</button>
+            </div>
+        </div>`;
+}
+
+function playMusic(i) {
+    audio.src = songs[i].src;
+    audio.play();
+    document.getElementById('pTitle').innerText = songs[i].title;
+}
+function togglePlay() { audio.paused ? audio.play() : audio.pause(); }
+function doSeek(v) { audio.currentTime = (v / 100) * audio.duration; }
+
+audio.ontimeupdate = () => {
+    const s = document.getElementById('seek');
+    const c = document.getElementById('cur');
+    const d = document.getElementById('dur');
+    if(s) s.value = (audio.currentTime / audio.duration) * 100;
+    if(c) c.innerText = Math.floor(audio.currentTime/60) + ":" + String(Math.floor(audio.currentTime%60)).padStart(2,'0');
+    if(d) d.innerText = Math.floor(audio.duration/60) + ":" + String(Math.floor(audio.duration%60)).padStart(2,'0');
+};
+
+function goHome() { 
+    document.getElementById('appView').classList.remove('open'); 
+    setTimeout(() => { document.getElementById('appContent').innerHTML = ''; }, 400);
+}
+function goBack() { goHome(); }
+
+</script>
+</body>
+</html>
